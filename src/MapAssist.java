@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.os.SystemClock;
-import android.view.Display;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
@@ -38,7 +37,7 @@ public final class MapAssist extends AccessibilityService {
     }
     static void locate(Main app){
         if(service==null){app.toast("高德左框服務尚未啟用");return;}
-        if(!Main.AMAP.equals(app.selected))return;
+        if(!Main.AMAP.equals(app.maps.selected))return;
         host=new WeakReference<>(app);
         service.begin(true);
     }
@@ -134,14 +133,11 @@ public final class MapAssist extends AccessibilityService {
     private void inspect(){
         if(!running || service!=this)return;
         Main app=host.get();
-        if(app==null || !app.started || app.isFinishing() || !Main.AMAP.equals(app.selected)
-                || app.isInMultiWindowMode() || app.appDrawer!=null || app.mapMenu!=null ||
-                !app.map.isShown() || app.map.getDisplay()==null ||
-                app.map.getDisplay().getDisplayId()!=Display.DEFAULT_DISPLAY){stop("inactive");return;}
+        if(app==null || !app.started || app.isFinishing() || !Main.AMAP.equals(app.maps.selected)
+                || app.isInMultiWindowMode() || app.drawer.isOpen() || app.maps.selectorOpen() ||
+                !app.maps.onDefaultDisplay()){stop("inactive");return;}
         try{
-            int[] pos=new int[2];
-            app.map.getLocationOnScreen(pos);
-            Rect frame=new Rect(pos[0],pos[1],pos[0]+app.map.getWidth(),pos[1]+app.map.getHeight());
+            Rect frame=app.maps.screenBounds();
             AccessibilityNodeInfo root=leftWindow(frame);
             if(root==null){retry("window",350);return;}
             AccessibilityNodeInfo bar=unique(root,"maphome_searchbar_bg");

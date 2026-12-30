@@ -74,7 +74,7 @@ final class VehiclePanel extends LinearLayout {
     }
     void gps(int kmh,float metres,long fix){
         ev.gps(kmh,fix);
-        app.setElectric(ev.active(SystemClock.elapsedRealtime()));
+        app.fuel.setElectric(ev.active(SystemClock.elapsedRealtime()));
         speed.setText(kmh<0?"— km/h":kmh+" km/h");
         distance.setText(String.format(Locale.US,"%.1f km",metres/1000f));
     }
@@ -149,7 +149,7 @@ final class VehiclePanel extends LinearLayout {
         hv=HybridData.NONE;
         motion="idle";
         ev.clear();
-        app.setElectric(false);
+        app.fuel.setElectric(false);
         display();
     }
     private void render(int c,int mv,int level,HybridData pack,long start,Motion engine,Motion road){
@@ -163,7 +163,7 @@ final class VehiclePanel extends LinearLayout {
         received=SystemClock.elapsedRealtime();
         motion="engine="+(pack.kw()>=.05?engine.name():"SKIPPED")+
                 " road="+(engine==Motion.ZERO?road.name():"SKIPPED")+" latencyMs="+(received-start);
-        app.setElectric(ev.sample(received,start,pack,engine,road));
+        app.fuel.setElectric(ev.sample(received,start,pack,engine,road));
         samples++;
         state=pack.hasPower()?"OBD 已連線":level==UNKNOWN?"等待大電池資料":"功率未提供";
         display();
@@ -250,7 +250,7 @@ final class VehiclePanel extends LinearLayout {
         });
     }
     void check(long now){
-        app.setElectric(ev.active(now));
+        app.fuel.setElectric(ev.active(now));
         if(received!=0 && now-received>7000)empty("OBD 資料逾時");
     }
     private void reset(){

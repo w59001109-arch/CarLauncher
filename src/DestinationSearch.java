@@ -201,7 +201,7 @@ final class DestinationSearch extends FrameLayout {
     }
     private void preview(Place place){
         chosen=place;
-        app.follow.preview(place);
+        app.maps.follow.preview(place);
         card.removeAllViews();
         TextView name=app.label(place.name,18,Main.TEXT);
         name.setPadding(app.dp(15),0,0,0);
@@ -217,13 +217,13 @@ final class DestinationSearch extends FrameLayout {
     }
     void clear(){
         chosen=null;
-        app.follow.preview(null);
+        app.maps.follow.preview(null);
         collapse();
-        app.loadMap();
+        app.maps.loadMap();
     }
     private void google(String url){
         Intent view=new Intent(Intent.ACTION_VIEW,Uri.parse(url)).setPackage(Main.GOOGLE);
-        app.navigator.choose(Main.GOOGLE,view);
+        app.maps.navigator.choose(Main.GOOGLE,view);
     }
     void stop(){cancel();if(editing())collapse();}
     void close(){cancel();worker.shutdownNow();}

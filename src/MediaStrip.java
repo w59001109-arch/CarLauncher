@@ -12,6 +12,7 @@ import android.widget.*;
 /** The cover and transport share one surface. The controls remain Android buttons. */
 final class MediaStrip extends FrameLayout {
     private final Main app;
+    private final MusicSessions sessions;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final TextView song,source;
     private final View play;
@@ -25,9 +26,10 @@ final class MediaStrip extends FrameLayout {
     private final Path clip=new Path();
     private final Rect crop=new Rect();
 
-    MediaStrip(Main a){
+    MediaStrip(Main a, MusicSessions sessions){
         super(a);
         app=a;
+        this.sessions=sessions;
         setWillNotDraw(false);
         surround=a.glass(22,false);
         setBackground(surround);
@@ -41,17 +43,20 @@ final class MediaStrip extends FrameLayout {
         View album=new View(app);
         album.setContentDescription("開啟音樂");
         album.setOnClickListener(v->openPlayer());
-        album.setOnLongClickListener(v->{a.mediaSettings();return true;});
+        album.setOnLongClickListener(v->{sessions.mediaSettings();return true;});
         addView(album);
         control("上一首",KeyEvent.KEYCODE_MEDIA_PREVIOUS);
         play=control("播放或暫停",KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
         control("下一首",KeyEvent.KEYCODE_MEDIA_NEXT);
         setOnClickListener(v->openPlayer());
-        setOnLongClickListener(v->{a.mediaSettings();return true;});
+        setOnLongClickListener(v->{sessions.mediaSettings();return true;});
     }
-    String activePackage(){return app.controller==null?Main.MUSIC:app.controller.getPackageName();}
+    private String activePackage() {
+        String pkg = sessions.activePackage();
+        return pkg == null ? Main.MUSIC : pkg;
+    }
     private View control(String description,int key){
-        TextView control=app.button("",18,()->app.key(key));
+        TextView control=app.button("",18,()->sessions.key(key));
         control.setContentDescription(description);
         control.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x44ffffff),null,app.box(Color.WHITE,40)));
@@ -59,7 +64,7 @@ final class MediaStrip extends FrameLayout {
         return control;
     }
     private void openPlayer(){
-        if(needsAccess)app.mediaSettings();
+        if(needsAccess)sessions.mediaSettings();
         else app.launch(activePackage());
     }
     void accessNeeded(){
@@ -70,9 +75,10 @@ final class MediaStrip extends FrameLayout {
         source.setText("點此設定音樂同步");
     }
     String status(){
-        return "media="+(app.controller==null?"none":activePackage())+" playing="+playing+
+        String pkg = sessions.activePackage();
+        return "media="+(pkg==null?"none":pkg)+" playing="+playing+
                 " position="+position+" duration="+duration+" titleSet="+
-                (app.controller!=null && !TextUtils.isEmpty(song.getText()) && !"尚未播放".contentEquals(song.getText()));
+                (pkg!=null && !TextUtils.isEmpty(song.getText()) && !"尚未播放".contentEquals(song.getText()));
     }
     void metadata(MediaMetadata meta){
         needsAccess=false;
@@ -90,10 +96,7 @@ final class MediaStrip extends FrameLayout {
         invalidate();
     }
     void refresh(){
-        PlaybackState state=null;
-        if(app.controller!=null){
-            try{state=app.controller.getPlaybackState();}catch(SecurityException ignored){}
-        }
+        PlaybackState state = sessions.playbackState();
         long next=-1;
         boolean running=false;
         if(state!=null){

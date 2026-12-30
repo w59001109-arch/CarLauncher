@@ -9,6 +9,7 @@ import android.os.SystemClock;
 /** Opens the navigation app as a separately touchable window on the home display. */
 final class NavigationWindow {
     private final Main app;
+    private final MapPanel panel;
     private final Runnable launch=this::open;
     private final Runnable verified=this::clearTrial;
     private boolean pending;
@@ -17,7 +18,10 @@ final class NavigationWindow {
     private int launches;
     private String state="idle";
 
-    NavigationWindow(Main app){this.app=app;}
+    NavigationWindow(Main app, MapPanel panel) {
+        this.app = app;
+        this.panel = panel;
+    }
 
     private void clearTrial(){
         app.ui.removeCallbacks(verified);
@@ -32,7 +36,7 @@ final class NavigationWindow {
     private void external(String pkg,Intent intent){
         leavingForSetup();
         route=null;
-        if(!app.selected.isEmpty())app.rememberMap("");
+        if(!panel.selected.isEmpty())panel.rememberMap("");
         state="external";
         if(intent==null)intent=app.getPackageManager().getLaunchIntentForPackage(pkg);
         if(intent==null){app.toast("找不到導航 App");return;}
@@ -40,7 +44,7 @@ final class NavigationWindow {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             app.startActivity(intent);
             launches++;
-        }catch(RuntimeException e){app.toast("無法開啟"+app.navName(pkg));}
+        }catch(RuntimeException e){app.toast("無法開啟"+panel.navName(pkg));}
     }
 
     void choose(String pkg,Intent destination){
@@ -52,13 +56,13 @@ final class NavigationWindow {
             external(pkg,destination);
             return;
         }
-        boolean wasExternal=!app.selected.isEmpty();
+        boolean wasExternal=!panel.selected.isEmpty();
         clearTrial();
         app.ui.removeCallbacks(launch);
         pending=false;
         opened=0;
         route=destination;
-        app.rememberMap(pkg);
+        panel.rememberMap(pkg);
         if(wasExternal){
             // Put the previous freeform window behind HOME before placing the next one.
             // Otherwise Android offsets overlapping tasks and covers part of the gauges.
@@ -76,7 +80,7 @@ final class NavigationWindow {
 
     void home(){
         app.ui.removeCallbacks(launch);
-        pending=!app.selected.isEmpty();
+        pending=!panel.selected.isEmpty();
         if(pending)focused();
         else state="built-in";
     }
@@ -91,7 +95,7 @@ final class NavigationWindow {
         opened=0;
         route=null;
         state=message;
-        app.rememberMap("");
+        panel.rememberMap("");
         app.toast(message);
     }
     private void open(){
@@ -100,7 +104,8 @@ final class NavigationWindow {
             if(app.universal)fallback("分割畫面下使用內建地圖");
             return;
         }
-        if(app.map.getWidth()<=0 || app.map.getHeight()<=0)return;
+        Rect bounds=panel.screenBounds();
+        if(bounds.isEmpty())return;
         pending=false;
         if(!Universal.freeform(app)){
             fallback("車機未啟用自由視窗");
@@ -108,15 +113,12 @@ final class NavigationWindow {
         }
         Intent intent=route;
         route=null;
-        if(intent==null)intent=app.getPackageManager().getLaunchIntentForPackage(app.selected);
+        if(intent==null)intent=app.getPackageManager().getLaunchIntentForPackage(panel.selected);
         if(intent==null){fallback("找不到導航 App");return;}
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        int[] pos=new int[2];
-        app.map.getLocationOnScreen(pos);
-        Rect bounds=new Rect(pos[0],pos[1],pos[0]+app.map.getWidth(),pos[1]+app.map.getHeight());
         try{
             ActivityOptions options=ActivityOptions.makeBasic()
-                    .setLaunchDisplayId(app.map.getDisplay().getDisplayId())
+                    .setLaunchDisplayId(panel.getDisplay().getDisplayId())
                     .setLaunchBounds(bounds);
             Bundle request=options.toBundle();
             // Android 13 on this FYT unit defaults to fullscreen for an existing task.
@@ -124,22 +126,22 @@ final class NavigationWindow {
             request.putInt("android.activity.windowingMode",5);
             opened=SystemClock.elapsedRealtime();
             if(app.universal){
-                app.prefs.edit().putString("tryingWindow",app.selected).apply();
+                app.prefs.edit().putString("tryingWindow",panel.selected).apply();
                 app.ui.removeCallbacks(verified);
                 app.ui.postDelayed(verified,Compatibility.TRIAL_MS);
             }
             app.startActivity(intent,request);
             launches++;
             state=bounds.toShortString();
-            if(Main.AMAP.equals(app.selected) && Intent.ACTION_MAIN.equals(intent.getAction()))
+            if(Main.AMAP.equals(panel.selected) && Intent.ACTION_MAIN.equals(intent.getAction()))
                 MapAssist.opened(app);
         }catch(RuntimeException denied){
             if(app.universal){
-                String pkg=app.selected;
+                String pkg=panel.selected;
                 Universal.useExternal(app);
                 app.toast("左框不可用，改用全螢幕");
                 external(pkg,intent);
-            }else fallback("無法在左框開啟"+app.navName(app.selected));
+            }else fallback("無法在左框開啟"+panel.navName(panel.selected));
         }
     }
     void stop(){
@@ -150,7 +152,7 @@ final class NavigationWindow {
         if(Compatibility.lostWindow(opened,SystemClock.elapsedRealtime(),app.universal)){
             state="fullscreen fallback";
             if(app.universal)Universal.useExternal(app);
-            app.rememberMap("");
+            panel.rememberMap("");
         }
         clearTrial();
         opened=0;

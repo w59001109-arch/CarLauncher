@@ -79,7 +79,7 @@ final class Local implements LocationListener {
             if(fix-lastSave>=15000)save();
             app.vehicle.gps(Math.round(speed*3.6f),trip.metres,fix);
         }
-        app.follow.position(loc);
+        app.maps.follow.position(loc);
     }
     public void onStatusChanged(String p,int status,Bundle b){}
     public void onProviderEnabled(String p){}
