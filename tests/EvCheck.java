@@ -1,0 +1,92 @@
+package tw.hrv.v9;
+import static tw.hrv.v9.ObdValues.Motion.*;
+
+public final class EvCheck {
+    public static void main(String[] args){
+        assert !ObdValues.engineStopped("18DAF1EF04410C1A1C\r18DAF10104410C1A20");
+        assert ObdValues.engineStopped("010C\r18DAF1EF04410C0000\r818DAF10104410C0000");
+        assert ObdValues.engineStopped("7E8 04 41 0C 00 00 55 55 55");
+        assert !ObdValues.engineStopped("410C0000\n410C0001");
+        assert !ObdValues.engineStopped("NO DATA");
+        assert !ObdValues.engineStopped("41 0C 00");
+        assert !ObdValues.moving("18 DA F1 EF 03 41 0D 00");
+        assert ObdValues.moving("010D\r18DAF1EF03410D20\r818DAF10603410D21");
+        assert !ObdValues.moving("41 0D 11\n41 0D 00");
+        assert !ObdValues.moving("41 0D FF");
+        assert !ObdValues.moving("NO DATA");
+        assert ObdValues.engine("010C\r18 DA F1 EF 8 04 41 0C 00 00\r818DAF10104410C0000")==ZERO;
+        assert ObdValues.engine("010C410C0000\r18DAF106037F0112")==ZERO;
+        assert ObdValues.engine("NO DATA")==UNKNOWN;
+        assert ObdValues.engine("410CFFFF")==UNKNOWN;
+        assert ObdValues.engine("410C0000\r410C1234")==CONFLICT;
+        assert ObdValues.engine("410C0000\r410C12")==CONFLICT;
+        assert ObdValues.road("7E8 8 03 41 0D 29 00 00 00 00")==POSITIVE;
+        assert ObdValues.road("410D00\r410D24")==CONFLICT;
+        assert ObdValues.road("410DFF")==UNKNOWN;
+
+        // Actual parked responses from the head unit. The number of responders varies.
+        String idle="010C\r41 0C 00 00 \r1: F1 02 04 41 0C 00 00 \r2: F1 0E 04 41 0C 00 00";
+        String parked="010D\r41 0D 00 \r1: DA F1 02 03 41 0D 00 \r2: DA F1 06 03 41 0D 00 \r3: DA F1 0E 03 41 0D 00";
+        assert ObdValues.engine(idle)==ZERO;
+        assert ObdValues.road(parked)==ZERO;
+        assert ObdValues.engine(idle.replace("00 00","1A 20"))==POSITIVE;
+        assert ObdValues.engine(idle.replace("0E 04 41 0C 00 00","0E 04 41 0C 12 10"))==CONFLICT;
+        assert ObdValues.engine(idle+"\r3: F1 01 04 41 0C 10")==CONFLICT;
+        String rolling=parked.replace("41 0D 00","41 0D 2B");
+        assert ObdValues.road(rolling)==POSITIVE;
+        assert ObdValues.road(rolling.replace("0E 03 41 0D 2B","0E 03 41 0D 00"))==CONFLICT;
+        assert ObdValues.road(rolling.replace("06 03 41 0D 2B","06 03 41 0D 2C"))==POSITIVE;
+        HybridData draw=HybridData.decode("419A0700351E0064");
+        HybridData regen=HybridData.decode("419A0700351EFF9C");
+        EvMode drive=new EvMode();
+        assert !drive.sample(500,0,draw,ObdValues.engine(idle),ObdValues.road(parked));
+        assert !drive.sample(1500,1000,draw,ObdValues.engine(idle),ObdValues.road(rolling));
+        assert drive.sample(2500,2000,draw,ObdValues.engine(idle),ObdValues.road(rolling));
+        assert !drive.sample(3500,3000,draw,ObdValues.engine(idle.replace("00 00","1A 20")),UNKNOWN);
+        assert !drive.sample(4500,4000,draw,ObdValues.engine(idle),ObdValues.road(parked));
+        EvMode ev=new EvMode();
+        assert !ev.sample(400,0,draw,ZERO,POSITIVE);
+        assert ev.sample(1400,1000,draw,ZERO,POSITIVE);
+        assert ev.active(2000);
+        assert !ev.sample(2400,2000,draw,POSITIVE,POSITIVE);
+        assert !ev.sample(3400,3000,draw,ZERO,POSITIVE);
+        assert !ev.sample(4400,4000,regen,ZERO,POSITIVE);
+        assert !ev.sample(5400,5000,draw,ZERO,ZERO);
+        assert !ev.sample(6400,6000,HybridData.NONE,ZERO,POSITIVE);
+        assert !ev.sample(7400,7000,draw,ZERO,POSITIVE);
+        assert ev.sample(8400,8000,draw,ZERO,POSITIVE);
+        assert !ev.active(11000);
+        assert !ev.sample(11500,11200,draw,ZERO,POSITIVE);
+        assert !ev.sample(15000,11700,draw,ZERO,POSITIVE);
+        // Both samples are timely and 1.8s apart, even though the first request began 3s ago.
+        assert !ev.sample(17200,16000,draw,ZERO,POSITIVE);
+        assert ev.sample(19000,17700,draw,ZERO,POSITIVE);
+        ev.clear();
+        ev.gps(41,20000);
+        assert !ev.sample(20200,20000,draw,ZERO,UNKNOWN);
+        assert ev.sample(21200,21000,draw,ZERO,UNKNOWN);
+        assert ev.active(22000);
+        assert !ev.active(22001);
+        ev.gps(45,23000);
+        assert !ev.sample(23200,23000,draw,UNKNOWN,UNKNOWN);
+        assert !ev.sample(23400,23300,draw,POSITIVE,UNKNOWN);
+        assert !ev.sample(23600,23500,draw,ZERO,CONFLICT);
+        assert !ev.sample(23800,23700,draw,ZERO,ZERO);
+        assert !ev.sample(24000,23900,draw,ZERO,UNKNOWN);
+        assert ev.sample(24200,24100,draw,ZERO,UNKNOWN);
+        ev.gps(0,24300);
+        assert !ev.active(24400);
+        ev.gps(2,25000);
+        assert !ev.sample(25300,25100,draw,ZERO,UNKNOWN);
+        assert !ev.sample(26300,26100,draw,ZERO,UNKNOWN);
+        ev.gps(46,29000);
+        assert !ev.sample(27500,27000,draw,ZERO,UNKNOWN);
+        assert !ev.sample(28000,27600,draw,ZERO,UNKNOWN);
+        assert !ev.sample(29500,29000,regen,ZERO,UNKNOWN);
+        int[] car=new int[116];
+        car[104]=1;
+        car[98]=9;
+        assert Fuel.instant(car)==9;
+        System.out.println("EV checks passed");
+    }
+}
