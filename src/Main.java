@@ -149,6 +149,7 @@ public class Main extends Activity {
             if(now>=nextSessionCheck)musicSession();
             else media.refresh();
             local.check(now);
+            if(universal)updateTiles();
             boolean alert=now<Alerts.until;
             notice.setText(alert ? Alerts.warning : "");
             notice.setVisibility(alert?View.VISIBLE:View.GONE);
@@ -237,19 +238,18 @@ public class Main extends Activity {
             else edit.putString(key,p);
             edit.apply();
             refresh.run();
-        },!empty,key.startsWith("slot"));
+        },!empty);
     }
     void apps(String heading,Pick pick) {
-        apps(heading,pick,false,false);
+        apps(heading,pick,false);
     }
-    void apps(String heading,Pick pick,boolean removable,boolean dockPicker) {
+    void apps(String heading,Pick pick,boolean removable) {
         closeDrawer();
         PackageManager pm=getPackageManager();
         List<ResolveInfo> items=pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER),0);
         items.sort(new ResolveInfo.DisplayNameComparator(pm));
         LinkedHashMap<String,String> packages=new LinkedHashMap<>();
-        if(dockPicker)packages.put(DockSlots.NAV,"切換導航");
         for(ResolveInfo r:items) {
             String id=r.activityInfo.packageName;
             if (!id.equals(getPackageName())) packages.put(id,r.loadLabel(pm).toString());
@@ -297,7 +297,7 @@ public class Main extends Activity {
                     item.setCompoundDrawablePadding(dp(6));
                 }
                 item.setText(packages.get(ids[i]));
-                setIcon(item,DockSlots.NAV.equals(ids[i])?"":ids[i],42);
+                setIcon(item,ids[i],42);
                 return item;
             }
         });
@@ -323,8 +323,8 @@ public class Main extends Activity {
             boolean drawer=i==0;
             boolean settings=universal && i==DockSlots.COUNT-1;
             String key=DockSlots.key(i);
-            String fallback=universal?DockSlots.initial(i):DockSlots.vehicleDefault(i,defaults);
-            String pkg=drawer || settings?fallback:prefs.getString(key,fallback);
+            String fallback=DockSlots.vehicleDefault(i,defaults);
+            String pkg=universal?DockSlots.universalTarget(i,prefs.getString(key,"")):prefs.getString(key,fallback);
             boolean navigation=DockSlots.NAV.equals(pkg);
             boolean vacant=universal && DockSlots.editable(i) && !navigation && !Universal.installed(this,pkg);
             String name=drawer?"應用程式":settings?"V9 設定":vacant?"新增捷徑":
@@ -376,7 +376,7 @@ public class Main extends Activity {
             item.setCompoundDrawables(null,icon,null,null);
             item.setCompoundDrawablePadding(dp(compact?3:6));
             slot.addView(item,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
-            if(!drawer)slot.setOnLongClickListener(v->{
+            if(!drawer && !(universal && navigation))slot.setOnLongClickListener(v->{
                 if(settings){launch("com.android.settings");return true;}
                 if(universal)
                     editShortcut(key,vacant?null:name,()->dock(row));
@@ -720,35 +720,105 @@ public class Main extends Activity {
         key.setCompoundDrawables(null,icon,null,null);
     }
     LinearLayout tiles;
+    final Weather weather=new Weather();
+    final Tile[] selection=new Tile[4];
+    final TextView[] values=new TextView[4];
+    void updateTiles(){
+        for(int i=0;i<4;i++){
+            if(values[i]==null)continue;
+            String value=selection[i].value(this);
+            if(!value.contentEquals(values[i].getText()))values[i].setText(value);
+        }
+    }
+    void weatherConsent(){
+        new AlertDialog.Builder(this).setTitle("啟用當地天氣？")
+            .setMessage("顯示天氣時，V9 會將 GPS 經緯度四捨五入到小數一位，透過網路送到 Open-Meteo 查詢天氣與氣溫。約每 15 分鐘更新，可長按天氣格停用。")
+            .setPositiveButton("啟用",(d,w)->{
+                prefs.edit().putBoolean("weatherAllowed",true).apply();
+                if(checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=0)askGPS();
+                updateTiles();
+            }).setNegativeButton("取消",null).show();
+    }
+    void chooseTile(int index){
+        String key="quickApp"+index, widget="widget"+index;
+        LinearLayout grid=line(true);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle("右側第 "+(index+1)+" 格")
+                .setView(grid).setNegativeButton("取消",null);
+        if(selection[index]==Tile.WEATHER && prefs.getBoolean("weatherAllowed",false))
+            builder.setNeutralButton("停用天氣",(d,w)->{
+                prefs.edit().putBoolean("weatherAllowed",false).apply();
+                weather.reset();
+                updateTiles();
+            });
+        AlertDialog dialog=builder.create();
+        LinearLayout row=null;
+        for(Tile option:Tile.values()){
+            if(option.ordinal()%3==0){
+                row=line(false);
+                grid.addView(row,-1,dp(compact?48:62));
+            }
+            Button item=new Button(this);
+            item.setAllCaps(false);
+            item.setText((option==selection[index]?"✓ ":"")+option.title);
+            item.setOnClickListener(v->{
+                dialog.dismiss();
+                if(option==Tile.APP){
+                    apps("選擇 App",pkg->{
+                        prefs.edit().putString(key,pkg).remove(widget).apply();
+                        refreshTiles();
+                    });
+                }else{
+                    prefs.edit().remove(key).putString(widget,option.name()).apply();
+                    refreshTiles();
+                }
+            });
+            add(row,item,1,1);
+        }
+        dialog.show();
+    }
     void refreshTiles(){
         tiles.removeAllViews();
         for(int i=0;i<4;i++){
-            String key="quickApp"+i;
-            String pkg=prefs.getString(key,"");
-            boolean empty=!Universal.installed(this,pkg);
-            String name=empty?null:title(pkg);
-            TextView tile=label(compact?"":empty?"新增捷徑":name,15,empty?MUTED:TEXT);
-            tile.setContentDescription(empty?"新增捷徑 "+(i+1):name);
+            final int index=i;
+            String pkg=prefs.getString("quickApp"+i,"");
+            Tile kind=Tile.DEFAULTS[i];
+            for(Tile option:Tile.values())
+                if(option!=Tile.APP && option.name().equals(prefs.getString("widget"+i,"")))kind=option;
+            if(Universal.installed(this,pkg))kind=Tile.APP;
+            selection[i]=kind;
+            View tile;
+            if(kind==Tile.APP){
+                values[i]=null;
+                String name=title(pkg);
+                TextView icon=label(compact?"":name,15,TEXT);
+                icon.setContentDescription(name);
+                setIcon(icon,pkg,compact?24:32);
+                icon.setCompoundDrawablePadding(dp(compact?0:6));
+                icon.setOnClickListener(v->launch(pkg));
+                tile=icon;
+            }else{
+                LinearLayout info=line(true);
+                TextView caption=label(kind==Tile.WEATHER?"天氣 · Open-Meteo":kind.title,compact?12:16,MUTED);
+                info.addView(caption,-1,dp(compact?16:24));
+                values[i]=label("",compact?18:26,TEXT);
+                info.addView(values[i],-1,dp(compact?22:38));
+                info.setOnClickListener(v->{
+                    Tile current=selection[index];
+                    if(current==Tile.WEATHER && !prefs.getBoolean("weatherAllowed",false))weatherConsent();
+                    else if((current==Tile.WEATHER || current==Tile.ALTITUDE || current==Tile.COURSE ||
+                            current==Tile.DURATION || current==Tile.AVERAGE) &&
+                            checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=0)askGPS();
+                    else chooseTile(index);
+                });
+                tile=info;
+            }
             tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x44ffffff),
                     glass(compact?14:22,false),null));
-            if(empty){
-                Drawable plus=getDrawable(android.R.drawable.ic_input_add).mutate();
-                plus.setTint(MUTED);
-                plus.setBounds(0,0,dp(24),dp(24));
-                tile.setCompoundDrawables(null,plus,null,null);
-            }else setIcon(tile,pkg,compact?24:32);
-            tile.setCompoundDrawablePadding(dp(compact?0:6));
-            tile.setOnClickListener(v->{
-                if(empty)editShortcut(key,null,this::refreshTiles);
-                else launch(pkg);
-            });
-            tile.setOnLongClickListener(v->{
-                editShortcut(key,name,this::refreshTiles);
-                return true;
-            });
+            tile.setOnLongClickListener(v->{chooseTile(index);return true;});
             add(tiles,tile,1,0);
             if(i<3)tiles.addView(new View(this),dp(compact?5:PANEL_GAP_DP),-1);
         }
+        if(started)updateTiles();
     }
     View c4Panel(){
         if(universal){
@@ -801,6 +871,16 @@ public class Main extends Activity {
         loadMap();
         return root;
     }
+    private void migrateNavigationSlot(){
+        if(!prefs.contains("slot0"))return;
+        String oldApp=prefs.getString("slot0","");
+        String target=DockSlots.moveTarget(oldApp,prefs.getAll());
+        SharedPreferences.Editor edit=prefs.edit();
+        if(target!=null)edit.putString(target,oldApp);
+        // Keep the old preference as a backup when all nine slots are occupied.
+        edit.putString("previousSlot0",oldApp).remove("slot0").apply();
+    }
+
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.BLACK);
@@ -809,6 +889,7 @@ public class Main extends Activity {
         compact=universal && getResources().getConfiguration().screenHeightDp<480;
         prefs=universal?Universal.prefs(this):getPreferences(0);
         if(universal){
+            migrateNavigationSlot();
             if(prefs.contains("tryingWindow"))Universal.useExternal(this);
         }
         if(prefs.contains("skyLabel") || prefs.contains("automaticWeather")){

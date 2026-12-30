@@ -2,7 +2,7 @@
 
 適用於 Android 10 以上、允許安裝 APK 的車機和手機。橫向桌面整合地圖、音樂控制、常用 App 捷徑和選用的 OBD 車況顯示。
 
-**[下載 V9 通用版 1.0.0 Beta 5（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta5.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+**[下載 V9 通用版 1.0.0 Beta 7（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta7.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
 ## V9 車機桌面介紹
 
@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/a547bed9-b609-435d-9646-ad56aecf96b2
 
 [▶ 觀看或下載影片（MP4，36 秒，約 25 MB，無聲）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-Neon.mp4)
 
-影片示範如何切換內建地圖、Google 地圖與高德地圖，以及油電回充和 GPS 行程面板。片中車況為模擬資料，實際顯示依車機與 OBD 支援而定。影片採用早期底欄配置，Beta 5 可自訂中間六格捷徑。
+影片示範如何切換內建地圖、Google 地圖與高德地圖，以及油電回充和 GPS 行程面板。片中車況為模擬資料，實際顯示依車機與 OBD 支援而定。影片採用早期底欄配置，Beta 7 的導航固定在左起第二格。
 
 ## 第一次試用
 
@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/a547bed9-b609-435d-9646-ad56aecf96b2
 2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
 3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
 
-套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 4 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 6 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
 
 ## 桌面風格
 
@@ -34,12 +34,16 @@ https://github.com/user-attachments/assets/a547bed9-b609-435d-9646-ad56aecf96b2
 
 ## 桌面捷徑
 
-底欄最左邊固定為「應用程式」，最右邊固定為「V9 設定」。中間六格都能自訂，車況面板下方另有四格捷徑。下方的 Beta 3 截圖供對照車況面板使用。
+底欄左起第一格固定「應用程式」，第二格固定「導航」，最右固定「V9 設定」。第三至第七格與車況下方四格可自訂。下方的 Beta 3 截圖供對照車況面板使用。
 
-- 點「＋ 新增捷徑」選車機上已安裝的 App，設定後點一下即可開啟。
-- 長按捷徑可換 App，或選「移除捷徑」讓該格恢復「＋」。App 已解除安裝時也會顯示「＋」。
-- 「導航」預設在底欄左起第六格。長按可換成 App，想恢復時在任一底欄捷徑的選單點「切換導航」。
-- 直接更新會保留已指定的 App。小螢幕的車況面板下方四格只顯示圖示。
+長按車況下方任一格，可選時間、日期、天氣、海拔、行車方向、行駛時間、平均速度、電瓶電壓、水溫或 App 捷徑。已設定的 App 會保留，空格依位置預設為時間、天氣、行車方向、行駛時間。行車方向依 GPS 移動方向判斷，平均速度只計行駛時段。電壓為 OBD 供電電壓，與水溫一樣需有相應資料。
+
+點天氣格並同意後，顯示天氣時會將經緯度四捨五入至小數一位傳給 Open-Meteo 查詢，約每 15 分鐘更新，長按天氣格可停用。 資料來源為 [Open-Meteo](https://open-meteo.com/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。
+
+- 底欄點「＋ 新增捷徑」選車機上已安裝的 App，設定後點一下即可開啟。
+- 長按底欄捷徑可換 App，或選「移除捷徑」讓該格恢復「＋」。App 已解除安裝時也會顯示「＋」。
+- 點「導航」可切換地圖，長按其他自訂格可換 App。
+- 升級時，原第二格的 App 優先移到第六格，再找其他底欄或車況下方空格。若九格已滿，原第二格的 App 可從「應用程式」開啟。小螢幕上，車況下方的 App 捷徑只顯示圖示。
 
 ## 車況畫面
 
@@ -85,7 +89,7 @@ bash build.sh
 
 輸出為 `build/CarLauncher-debug.apk`。首次編譯會在本機產生測試簽章。請保留自己的金鑰供後續更新使用。自行簽署的版本與下載版簽章不同，無法直接覆蓋安裝。
 
-Beta 5 下載檔 SHA-256 為 `e8d3ebb817a5be6e8816197965da7d9fd23fb9bbad92f1f81da44edbc5c59f04`。
+Beta 7 下載檔 SHA-256 為 `cec97d3c0ac74bf16f72dda9ce62f318f54359dfc6977503b20677c6dc4330fd`。
 
 ## 授權
 

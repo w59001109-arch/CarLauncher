@@ -11,10 +11,28 @@ final class DockSlots {
         return position==5?"slotNav":"slot"+legacyIndex(position);
     }
     static boolean editable(int position){
-        return position>0 && position<COUNT-1;
+        return position>1 && position<COUNT-1;
     }
-    static String initial(int position){
-        return position==5?NAV:"";
+    // Preserve the existing five positions, moving the old second shortcut first
+    // to the former navigation slot, then to any other available shortcut.
+    static final String[] TARGETS={"slotNav","slot1","slot2","slot3","slot4",
+            "quickApp0","quickApp1","quickApp2","quickApp3"};
+
+    static String moveTarget(String oldApp,java.util.Map<String,?> saved){
+        if(oldApp.isEmpty() || NAV.equals(oldApp))return null;
+        String free=null;
+        for(String key:TARGETS){
+            Object value=saved.get(key);
+            if(oldApp.equals(value))return null;
+            if(free==null && (value==null || "".equals(value) || NAV.equals(value)))free=key;
+        }
+        return free;
+    }
+
+    static String universalTarget(int position,String saved){
+        if(position==1)return NAV;
+        if(!editable(position) || NAV.equals(saved))return "";
+        return saved;
     }
     static String vehicleDefault(int position,String[] defaults){
         if(position==0)return "";

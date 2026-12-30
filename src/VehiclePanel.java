@@ -205,6 +205,8 @@ final class VehiclePanel extends LinearLayout {
         empty("OBD 已暫停");
     }
     void stop(){foreground=false;reset();}
+    String coolant(){return water==UNKNOWN?"—":water+"°C";}
+    String voltage(){return supply==UNKNOWN?"—":ObdValues.volts(supply)+" V";}
     String status(){
         return "panel="+(journey.getVisibility()==VISIBLE?"GPS":"OBD")+" speed="+speed.getText()+
             " distance="+distance.getText()+" OBD="+state+" samples="+samples+" coolant="+ObdValues.value(water)+
