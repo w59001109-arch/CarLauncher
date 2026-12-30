@@ -4,6 +4,14 @@
 
 **[下載 V9 通用版 1.0.0 Beta 5（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta5.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
+## V9 車機桌面介紹
+
+[![觀看 V9 車機桌面介紹，36 秒無聲影片](docs/V9-Neon.jpg)](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-Neon.mp4)
+
+[▶ 觀看或下載影片（MP4，36 秒，約 25 MB，無聲）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-Neon.mp4)
+
+影片示範如何切換內建地圖、Google 地圖與高德地圖，以及油電回充和 GPS 行程面板。片中車況為模擬資料，實際顯示依車機與 OBD 支援而定。影片採用早期底欄配置，Beta 5 可自訂中間六格捷徑。
+
 ## 第一次試用
 
 1. 停妥車輛，下載 APK 後點開安裝。若用手機下載，可用 USB 隨身碟把 APK 複製到車機安裝。
