@@ -1,8 +1,8 @@
-# CarLauncher 車機桌面｜V9 通用版 Beta 8
+# CarLauncher 車機桌面｜V9 通用版 Beta 9
 
 適用於可安裝 APK 的 Android 10 以上車機與手機。左側看地圖，右側顯示行車資訊和音樂控制。沒有 OBD 也能用 GPS 查看車速和本趟里程。
 
-**Beta 8 新增 OBD 裝置選擇與自動初始化。** 已配對的讀取器不再限名為 `OBDII`。舊版使用者升級後請重新選擇一次。
+**Beta 9 可直接從本專案的 Beta 8 覆蓋更新。** 這次將導航、捷徑、儀表與音樂控制拆成獨立元件，並補上四格小工具的設定還原測試。桌面操作方式維持不變。
 
 ![Beta 7 午夜藍桌面，底欄依序為應用程式、導航、五格新增捷徑與 V9 設定](docs/V9-Beta7-midnight.png)
 
@@ -10,7 +10,7 @@
 
 ## 下載與安裝
 
-**[下載 V9 通用版 1.0.0 Beta 8（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta8.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+**[下載 V9 通用版 1.0.0 Beta 9（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta9.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
 測試期間只提供最新 APK，穩定版發布後再開始保留歷史下載。
 
@@ -20,7 +20,9 @@
 
 套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。已安裝本專案通用版的使用者可直接覆蓋更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址、車牌與藍牙位址。
 
-## Beta 8 如何連接 OBD？
+## 如何連接 OBD？
+
+從 Beta 7 或更早版本升級，請重新選擇一次 OBD 讀取器。已在 Beta 8 選過的裝置可沿用。
 
 1. 停妥車輛，在系統藍牙設定中配對支援傳統藍牙（SPP）的 ELM327 相容讀取器。
 2. 進入「V9 設定」→「選擇已配對的 OBD」。若系統詢問，允許「附近裝置」。
@@ -39,7 +41,7 @@ V9 只記住你選的裝置位址。每次連線都會先辨識讀取器、設�
 
 </details>
 
-**測試狀態**　已測試模擬器升級、拒絕權限、模擬裝置清單與 ELM327 模擬回覆。實車藍牙連線與各款讀取器相容性尚待驗證。
+**Beta 9 測試範圍**　已在 Android 14 模擬器驗證從 Beta 8 覆蓋更新、啟動外部地圖、開啟捷徑及重啟後保留四格設定。音樂控制與 OBD 讀值使用模擬資料測試。實車藍牙連線、導航與音訊播放尚待驗證。
 
 ## 桌面操作與 Honda HR-V 油電車況示範（Beta 7 錄製）
 
@@ -108,7 +110,7 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
 </details>
 
-Beta 8 下載檔 SHA-256 為 `0174048c50ebd284ec062081f0298616e9a9a1672cef87d49f9a506acfbe656b`。
+Beta 9 下載檔 SHA-256 為 `7e096361c5d6cb6e0d1448e06339351ab8b2aa60e7d46a1cf66795ee87c03eff`。
 
 <details>
 <summary>自行編譯與簽章</summary>
