@@ -35,7 +35,7 @@ final class EnergyMeter extends View {
     }
     private void text(Canvas canvas,String label,float left,float baseline,float size,int color,float limit){
         pen.setStyle(Paint.Style.FILL);
-        pen.setColor(color);
+        pen.setColor(app.style.text(color));
         pen.setTextSize(size);
         float width=pen.measureText(label);
         if(width>limit)pen.setTextSize(size*limit/width);
@@ -78,7 +78,7 @@ final class EnergyMeter extends View {
         pen.setTextAlign(Paint.Align.RIGHT);
         text(canvas,water+"°C",232,46,36,tintWater,153);
         pen.setStrokeWidth(.8f);
-        pen.setColor(0xff69696c);
+        pen.setColor(app.style.divider(0xff69696c));
         canvas.drawLine(8,71,232,71,pen);
         pen.setTextAlign(Paint.Align.LEFT);
         text(canvas,"大電池",8,118,20,Main.MUTED,78);

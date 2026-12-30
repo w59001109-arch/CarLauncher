@@ -21,6 +21,43 @@ import android.widget.*;
 import java.util.*;
 
 public class Main extends Activity {
+    Appearance style;
+    private View desktop;
+    private final WeakHashMap<Glass,Boolean> surfaces=new WeakHashMap<>();
+    private final WeakHashMap<TextView,Integer> labels=new WeakHashMap<>();
+    private final WeakHashMap<GradientDrawable,Integer> rules=new WeakHashMap<>();
+    Glass glass(int corner,boolean strip){
+        Glass g=new Glass(dp(corner),strip,style);
+        surfaces.put(g,true);
+        return g;
+    }
+    GradientDrawable ruleColor(int old){
+        GradientDrawable line=box(style.divider(old),0);
+        rules.put(line,old);
+        return line;
+    }
+    private final SharedPreferences.OnSharedPreferenceChangeListener styleChanges=(p,key)->{
+        if(!Appearance.KEY.equals(key)||desktop==null)return;
+        Appearance previous=style;
+        style=Appearance.load(p.getString(key,null));
+        for(Map.Entry<TextView,Integer> entry:labels.entrySet()){
+            TextView t=entry.getKey();
+            int original=entry.getValue();
+            if(t.getCurrentTextColor()==previous.text(original))t.setTextColor(style.text(original));
+        }
+        desktop.setBackgroundColor(style.background());
+        for(Glass g:surfaces.keySet())g.apply(style);
+        for(Map.Entry<GradientDrawable,Integer> e:rules.entrySet())
+            e.getKey().setColor(style.divider(e.getValue()));
+        repaintStyle(desktop);
+    };
+    private void repaintStyle(View v){
+        if(v instanceof EnergyMeter || v instanceof MediaStrip)v.invalidate();
+        if(v instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)v;
+            for(int i=0;i<group.getChildCount();i++)repaintStyle(group.getChildAt(i));
+        }
+    }
     static final int BG=0xff020203, PANEL=0xff151519, DEEP=0xff151e29, TEXT=0xfffbfbfb,
             MUTED=0xffc9cacf, MINT=0xff54e4a3, BLUE=0xff86d6ff;
     static final String GOOGLE="com.google.android.apps.maps", AMAP="com.autonavi.minimap",
@@ -144,7 +181,8 @@ public class Main extends Activity {
         TextView t=new TextView(this);
         t.setText(title);
         t.setGravity(Gravity.CENTER);
-        t.setTextColor(color);
+        if(color==TEXT || color==MUTED || color==0xffe3e0df)labels.put(t,color);
+        t.setTextColor(style.text(color));
         t.setTextSize(size);
         t.setIncludeFontPadding(false);
         if(size>=16 || (compact && size>=12))t.setAutoSizeTextTypeUniformWithConfiguration(compact?11:Math.max(12,size*7/10),size,1,
@@ -220,7 +258,7 @@ public class Main extends Activity {
         // Navigation owns a separate window above HOME. Keep the picker entirely
         // in the right column so the map can stay open without covering any apps.
         LinearLayout drawer=line(true);
-        drawer.setBackground(new Glass(this,LARGE_CORNER_DP,false));
+        drawer.setBackground(glass(LARGE_CORNER_DP,false));
         drawer.setPadding(dp(14),dp(10),dp(14),dp(14));
         LinearLayout header=line(false);
         TextView caption=label(heading,19,TEXT);
@@ -275,9 +313,9 @@ public class Main extends Activity {
     void dock(LinearLayout row){
         dockBar=row;
         row.removeAllViews();
-        row.setBackground(new Glass(this,31,true));
+        row.setBackground(glass(31,true));
         row.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
-        GradientDrawable rule=box(0xff77777a,0);
+        GradientDrawable rule=ruleColor(0xff77777a);
         rule.setSize(dp(1),dp(1));
         row.setDividerDrawable(rule);
         row.setDividerPadding(dp(16));
@@ -370,7 +408,7 @@ public class Main extends Activity {
     }
     void divider(LinearLayout view,boolean vertical){
         View rule=new View(this);
-        rule.setBackgroundColor(vertical?0xff97979b:0xff68686b);
+        rule.setBackground(ruleColor(vertical?0xff97979b:0xff68686b));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(vertical?dp(1):-1,vertical?-1:dp(1));
         if(vertical && compact)p.setMargins(dp(8),dp(12),dp(6),dp(10));
         else if(vertical)p.setMargins(dp(18),dp(26),dp(13),dp(15));
@@ -394,7 +432,7 @@ public class Main extends Activity {
     }
     View economy(){
         FrameLayout card=new FrameLayout(this);
-        card.setBackground(new Glass(this,LARGE_CORNER_DP,false));
+        card.setBackground(glass(LARGE_CORNER_DP,false));
         LinearLayout split=line(false);
         if(compact)split.setPadding(dp(13),dp(5),dp(10),dp(6));
         else split.setPadding(dp(28),dp(9),dp(15),dp(15));
@@ -543,7 +581,7 @@ public class Main extends Activity {
         if(dockBar.getWidth()==0 || mapMenu!=null)return;
         // Keep the entire chooser within the dock, even when the C4 feed is available.
         LinearLayout list=line(false);
-        list.setBackground(new Glass(this,31,true));
+        list.setBackground(glass(31,true));
         int pad=dp(compact?2:6);
         list.setPadding(dp(7),pad,dp(7),pad);
         HorizontalScrollView scroll=new HorizontalScrollView(this);
@@ -619,7 +657,7 @@ public class Main extends Activity {
         // The map app owns a rectangular window. Keep its whole touch surface
         // inside the rounded glass so that no controls need to be masked.
         FrameLayout card=new FrameLayout(this);
-        card.setBackground(new Glass(this,LARGE_CORNER_DP,false));
+        card.setBackground(glass(LARGE_CORNER_DP,false));
         int inset=dp(compact?6:PANEL_GAP_DP);
         card.setPadding(inset,inset,inset,inset);
         map=new FrameLayout(this);
@@ -692,7 +730,7 @@ public class Main extends Activity {
             TextView tile=label(compact?"":empty?"新增捷徑":name,15,empty?MUTED:TEXT);
             tile.setContentDescription(empty?"新增捷徑 "+(i+1):name);
             tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x44ffffff),
-                    new Glass(this,compact?14:22,false),null));
+                    glass(compact?14:22,false),null));
             if(empty){
                 Drawable plus=getDrawable(android.R.drawable.ic_input_add).mutate();
                 plus.setTint(MUTED);
@@ -719,7 +757,7 @@ public class Main extends Activity {
             return tiles;
         }
         FrameLayout panel=new FrameLayout(this);
-        panel.setBackground(new Glass(this,26,false));
+        panel.setBackground(glass(26,false));
         panel.setContentDescription("C4 駕駛畫面預留區，尚未連線");
         TextView placeholder=label("駕駛畫面預留區",17,MUTED);
         DockIcon icon=new DockIcon(this,false);
@@ -736,7 +774,7 @@ public class Main extends Activity {
         if(!selected.isEmpty() && getPackageManager().getLaunchIntentForPackage(selected)==null)selected="";
         navigator=new NavigationWindow(this);
         LinearLayout root=line(true);
-        root.setBackgroundColor(BG);
+        root.setBackgroundColor(style.background());
         int gap=dp(compact?5:PANEL_GAP_DP);
         if(compact)root.setPadding(dp(4),dp(3),dp(4),dp(4));
         else root.setPadding(dp(7),dp(7),dp(7),dp(9));
@@ -777,7 +815,10 @@ public class Main extends Activity {
             prefs.edit().remove("automaticWeather").remove("skyLabel").remove("skyCity").remove("skyTime").apply();
         }
 
-        setContentView(dashboardView());
+        style=Appearance.load(prefs.getString(Appearance.KEY,null));
+        desktop=dashboardView();
+        setContentView(desktop);
+        prefs.registerOnSharedPreferenceChangeListener(styleChanges);
         car=new Car(this,this::update);
         local=new Local(this);
     }
@@ -879,6 +920,7 @@ public class Main extends Activity {
         super.dump(prefix,fd,out,args);
     }
     @Override protected void onDestroy(){
+        prefs.unregisterOnSharedPreferenceChangeListener(styleChanges);
         search.close();
         follow.close();
         super.onDestroy();

@@ -40,7 +40,7 @@ final class VehiclePanel extends LinearLayout {
         app.add(this,meter,1,0);
         journey=app.line(true);
         speed=reading("GPS 車速",Main.BLUE);
-        if(app.universal){separator=new View(app);separator.setBackgroundColor(0xff50565d);journey.addView(separator);}
+        if(app.universal){separator=new View(app);separator.setBackground(app.ruleColor(0xff50565d));journey.addView(separator);}
         else app.divider(journey,false);
         distance=reading("本趟里程",Main.MINT);
         if(app.universal)wide(false);

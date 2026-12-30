@@ -2,7 +2,7 @@
 
 適用於 Android 10 以上、允許安裝 APK 的車機和手機。橫向桌面整合地圖、音樂控制、常用 App 捷徑和選用的 OBD 車況顯示。
 
-**[下載 V9 通用版 1.0.0 Beta 4（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta4.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+**[下載 V9 通用版 1.0.0 Beta 5（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta5.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
 ## 第一次試用
 
@@ -10,7 +10,19 @@
 2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
 3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
 
-套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 3 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 4 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+
+## 桌面風格
+
+開啟「V9 設定」→「桌面風格」，選擇風格後，拖曳「光澤強度」和「分隔線亮度」即可即時預覽。點「套用並返回」儲存，或點「取消」放棄變更。初次使用預設為經典玻璃，點「還原預設」再套用即可恢復。
+
+六款風格都內建於通用版。以下是用相同範例資料繪製的面板示意圖。
+
+| 黑曜石 | 消光黑 | 午夜藍 |
+| --- | --- | --- |
+| ![黑曜石](docs/style-0.png) | ![消光黑](docs/style-1.png) | ![午夜藍](docs/style-2.png) |
+| **琥珀棕** | **經典玻璃** | **純黑高對比** |
+| ![琥珀棕](docs/style-3.png) | ![經典玻璃](docs/style-4.png) | ![純黑高對比](docs/style-5.png) |
 
 ## 桌面捷徑
 
@@ -65,7 +77,7 @@ bash build.sh
 
 輸出為 `build/CarLauncher-debug.apk`。首次編譯會在本機產生測試簽章。請保留自己的金鑰供後續更新使用。自行簽署的版本與下載版簽章不同，無法直接覆蓋安裝。
 
-Beta 4 下載檔 SHA-256 為 `6852d1e125aee24f9859d50a3dab5a54d574c00e1841d267f19fd5f43330f3ab`。
+Beta 5 下載檔 SHA-256 為 `e8d3ebb817a5be6e8816197965da7d9fd23fb9bbad92f1f81da44edbc5c59f04`。
 
 ## 授權
 

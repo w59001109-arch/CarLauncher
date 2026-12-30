@@ -184,6 +184,7 @@ public final class SetupActivity extends Activity {
             if(granted(Manifest.permission.ACCESS_FINE_LOCATION))open(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
             else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},1);
         });
+        add(info,action("桌面風格",()->startActivity(new Intent(this,StyleActivity.class))),8);
         add(info,location,8);
         media=action("音樂與神盾",()->access("音樂與神盾","通知存取權可讀取其他通知。V9 用來取得播放資訊及顯示神盾提醒，不開啟也能使用桌面。",Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         add(info,media,8);

@@ -29,7 +29,7 @@ final class MediaStrip extends FrameLayout {
         super(a);
         app=a;
         setWillNotDraw(false);
-        surround=new Glass(a,22,false);
+        surround=a.glass(22,false);
         setBackground(surround);
         song=a.label("尚未播放",21,Main.TEXT);
         source=a.label("YouTube Music",16,0xffe3e0df);
@@ -176,7 +176,11 @@ final class MediaStrip extends FrameLayout {
         c.save();
         c.translate(x,y);
         c.scale(r/34,r/34);
-        if(side==0){
+        if(side==0&&!app.style.classic()){
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0x18ffffff);
+            c.drawCircle(0,0,33,paint);
+        }else if(side==0){
             paint.setStyle(Paint.Style.FILL);
             paint.setShader(new RadialGradient(0,0,34,new int[]{0xff19191b,0xff272729,0xff535355},
                     new float[]{0,.67f,1},Shader.TileMode.CLAMP));
