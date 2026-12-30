@@ -4,7 +4,7 @@
 
 **Beta 9 可直接從本專案的 Beta 8 覆蓋更新。** 這次將導航、捷徑、儀表與音樂控制拆成獨立元件，並補上四格小工具的設定還原測試。桌面操作方式維持不變。
 
-![Beta 7 午夜藍桌面，底欄依序為應用程式、導航、五格新增捷徑與 V9 設定](docs/V9-Beta7-midnight.png)
+![V9 午夜藍桌面，底欄依序為應用程式、導航、五格新增捷徑與 V9 設定](docs/V9-Beta7-midnight.png)
 
 *上圖使用午夜藍風格及示範資料。初次安裝預設為經典玻璃，底欄中間五格可自行加入 App。*
 
@@ -43,11 +43,11 @@ V9 只記住你選的裝置位址。每次連線都會先辨識讀取器、設�
 
 **Beta 9 測試範圍**　已在 Android 14 模擬器驗證從 Beta 8 覆蓋更新、啟動外部地圖、開啟捷徑及重啟後保留四格設定。音樂控制與 OBD 讀值使用模擬資料測試。實車藍牙連線、導航與音訊播放尚待驗證。
 
-## 桌面操作與 Honda HR-V 油電車況示範（Beta 7 錄製）
+## V9 桌面操作與 Honda HR-V 油電車況示範
 
-https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
+https://github.com/user-attachments/assets/946e39aa-8603-4642-a4e0-ca231efb108d
 
-[下載 1080p 原版影片（1 分 30 秒，MP4，約 67 MB，有聲、中文字幕）](https://github.com/w59001109-arch/CarLauncher/releases/download/v1.0.0-beta7/V9-CarLauncher-Beta7.mp4)
+[下載 V9 介紹影片（1080p，1 分 30 秒，MP4，約 67 MB，有聲、中文字幕）](https://github.com/w59001109-arch/CarLauncher/releases/download/v9-demo/V9-CarLauncher-1080p.mp4)
 
 首頁播放器提供 720p 版本。影片從導航、五格 App 捷徑與四格小工具開始，接著以 Honda HR-V 油電車示範三種車況畫面。片中數值為示範資料。
 
