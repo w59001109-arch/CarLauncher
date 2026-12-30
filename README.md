@@ -6,7 +6,7 @@
 
 ## V9 車機桌面介紹
 
-[![觀看 V9 車機桌面介紹，36 秒無聲影片](docs/V9-Neon.jpg)](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-Neon.mp4)
+https://github.com/user-attachments/assets/a547bed9-b609-435d-9646-ad56aecf96b2
 
 [▶ 觀看或下載影片（MP4，36 秒，約 25 MB，無聲）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-Neon.mp4)
 
