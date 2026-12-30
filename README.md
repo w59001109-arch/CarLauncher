@@ -22,7 +22,7 @@
 
 https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
-[觀看或下載 1080p 原版影片（1 分 30 秒，MP4，約 67 MB，有聲、中文字幕）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/docs/V9-CarLauncher-Beta7.mp4)
+[下載 1080p 原版影片（1 分 30 秒，MP4，約 67 MB，有聲、中文字幕）](https://github.com/w59001109-arch/CarLauncher/releases/download/v1.0.0-beta7/V9-CarLauncher-Beta7.mp4)
 
 首頁播放器提供 720p 版本。影片從導航、五格 App 捷徑與四格小工具開始，接著以 Honda HR-V 油電車示範三種車況畫面。片中數值為示範資料。
 
