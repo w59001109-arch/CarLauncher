@@ -1,6 +1,8 @@
-# CarLauncher 車機桌面｜V9 通用版 Beta 7
+# CarLauncher 車機桌面｜V9 通用版 Beta 8
 
 適用於可安裝 APK 的 Android 10 以上車機與手機。左側看地圖，右側顯示行車資訊和音樂控制。沒有 OBD 也能用 GPS 查看車速和本趟里程。
+
+**Beta 8 新增 OBD 裝置選擇與自動初始化。** 已配對的讀取器不再限名為 `OBDII`。舊版使用者升級後請重新選擇一次。
 
 ![Beta 7 午夜藍桌面，底欄依序為應用程式、導航、五格新增捷徑與 V9 設定](docs/V9-Beta7-midnight.png)
 
@@ -8,7 +10,7 @@
 
 ## 下載與安裝
 
-**[下載 V9 通用版 1.0.0 Beta 7（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta7.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+**[下載 V9 通用版 1.0.0 Beta 8（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta8.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
 測試期間只提供最新 APK，穩定版發布後再開始保留歷史下載。
 
@@ -16,9 +18,30 @@
 2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
 3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
 
-套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。已安裝本專案通用版的使用者可直接覆蓋更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。已安裝本專案通用版的使用者可直接覆蓋更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址、車牌與藍牙位址。
 
-## Beta 7 操作與 Honda HR-V 油電車況示範
+## Beta 8 如何連接 OBD？
+
+1. 停妥車輛，在系統藍牙設定中配對支援傳統藍牙（SPP）的 ELM327 相容讀取器。
+2. 進入「V9 設定」→「選擇已配對的 OBD」。若系統詢問，允許「附近裝置」。
+3. 依名稱和藍牙位址選擇自己的讀取器，按「套用設定」。初次使用時按「進入 V9」。
+
+V9 只記住你選的裝置位址。每次連線都會先辨識讀取器、設定回覆格式並啟用自動協定偵測。點右上角的 OBD 或 GPS 車況區可查看狀態、暫停、重新連線或更換裝置。移除配對後不會自動改連其他裝置。
+
+<details>
+<summary>查看設定入口與同名裝置選擇範例</summary>
+
+![Beta 8 設定頁，車輛與權限下方的選擇已配對的 OBD](docs/V9-Beta8-settings.png)
+
+下圖使用模擬清單，名稱相同時請核對位址。清單中可能也有其他藍牙裝置，請只選 OBD 讀取器。
+
+![以位址區分兩台同名的 V-LINK](docs/V9-Beta8-picker.png)
+
+</details>
+
+**測試狀態**　已測試模擬器升級、拒絕權限、模擬裝置清單與 ELM327 模擬回覆。實車藍牙連線與各款讀取器相容性尚待驗證。
+
+## 桌面操作與 Honda HR-V 油電車況示範（Beta 7 錄製）
 
 https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
@@ -37,7 +60,7 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 ## 相容性與權限
 
 - **車機油耗**　需要相容的 FYT 車機與 Honda 解碼器。確認支援後，在「V9 設定」開啟「HR-V 油耗與續航」。
-- **藍牙 OBD**　Beta 7 需先配對一台名稱為 `OBDII` 的 ELM327，再開啟「藍牙 OBDII」。水溫、電量與功率依車款而異，只有插座電壓時仍顯示 GPS 行程。
+- **藍牙 OBD**　只列出系統已配對的傳統藍牙裝置，不掃描附近裝置。僅支援 BLE 或 Wi-Fi 的讀取器無法使用。水溫、電量與功率依車款而異，只有插座電壓時仍顯示 GPS 行程。
 - **導航**　內建地圖提供跟車及台灣地點搜尋，逐向導航由外部 App 處理。左側視窗需韌體與導航 App 支援。若不相容，可改用全螢幕。
 - **音樂與提醒**　音樂同步和神盾提醒需要通知存取權，這項權限也允許讀取其他通知，可略過。
 - **網路服務**　地圖圖磚來自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，搜尋文字會送往 [Photon](https://photon.komoot.io/)。使用外部導航時，所選 App 會收到目的地資訊。
@@ -85,7 +108,7 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
 </details>
 
-Beta 7 下載檔 SHA-256 為 `cec97d3c0ac74bf16f72dda9ce62f318f54359dfc6977503b20677c6dc4330fd`。
+Beta 8 下載檔 SHA-256 為 `0174048c50ebd284ec062081f0298616e9a9a1672cef87d49f9a506acfbe656b`。
 
 <details>
 <summary>自行編譯與簽章</summary>

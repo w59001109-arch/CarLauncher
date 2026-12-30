@@ -21,6 +21,9 @@ public final class SetupActivity extends Activity {
     private boolean window, fyt, first;
     private TextView explanation,location,media,assist;
     private Switch fuel,obd;
+    private TextView deviceButton;
+    private String obdAddress;
+    private boolean pickingDevice;
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private GradientDrawable shape(int color,int rim,int radius){
         GradientDrawable g=new GradientDrawable();
@@ -103,7 +106,23 @@ public final class SetupActivity extends Activity {
         return s;
     }
     private boolean granted(String name){return checkSelfPermission(name)==PackageManager.PERMISSION_GRANTED;}
-    private boolean bluetooth(){return Build.VERSION.SDK_INT<31 || granted(Manifest.permission.BLUETOOTH_CONNECT);}
+    private void chooseDevice(){
+        if(!ObdDevices.allowed(this)){
+            pickingDevice=true;
+            ObdDevices.request(this);
+            return;
+        }
+        ObdDevices.choose(this,obdAddress,address->{
+            obdAddress=address;
+            obd.setChecked(!address.isEmpty());
+            refreshDevice();
+        });
+    }
+    private void refreshDevice(){
+        if(deviceButton==null)return;
+        String label=ObdDevices.summary(this,obdAddress);
+        deviceButton.setText(obdAddress.isEmpty()?label:"更換裝置  ·  "+label);
+    }
     private void open(String action){
         try{startActivity(new Intent(action));}
         catch(RuntimeException e){Toast.makeText(this,"這台車機沒有提供此設定頁",Toast.LENGTH_LONG).show();}
@@ -172,14 +191,25 @@ public final class SetupActivity extends Activity {
             add(info,fuel,2);
             add(info,text("只適用相容的 Honda 解碼器，其他車型請保持關閉。",14,GREY),0);
         }
-        obd=toggle("藍牙 OBDII",saved==null?prefs.getBoolean("obdEnabled",false):saved.getBoolean("obd"));
+        obdAddress=saved==null?prefs.getString(ObdDevices.ADDRESS,""):saved.getString(ObdDevices.ADDRESS,"");
+        pickingDevice=saved!=null && saved.getBoolean("pickingDevice");
+        boolean enabled=saved==null?prefs.getBoolean(ObdDevices.ENABLED,false):saved.getBoolean("obd");
+        obd=toggle("藍牙 OBDII",enabled && !obdAddress.isEmpty() && ObdDevices.allowed(this));
         if(getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)){
             add(info,obd,3);
-            add(info,text("需已配對、名稱為 OBDII 的 ELM327。",14,GREY),0);
+            deviceButton=action("",this::chooseDevice);
+            add(info,deviceButton,0);
+            add(info,text("先在系統配對傳統藍牙 ELM327。選好後套用，即可自動連線。",14,GREY),2);
             obd.setOnCheckedChangeListener((v,on)->{
-                if(on&&!bluetooth())requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},2);
+                if(on && (obdAddress.isEmpty() || !ObdDevices.allowed(this))){
+                    obd.setChecked(false);
+                    chooseDevice();
+                }
             });
-        }else obd.setChecked(false);
+        }else{
+            obd.setChecked(false);
+            add(info,text("未偵測到傳統藍牙，無法連接 OBD。",14,GREY),4);
+        }
         location=action("定位",()->{
             if(granted(Manifest.permission.ACCESS_FINE_LOCATION))open(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
             else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},1);
@@ -208,7 +238,8 @@ public final class SetupActivity extends Activity {
     }
     private void save(){
         prefs.edit().putBoolean("ready",true).putBoolean("fuel",fyt&&fuel.isChecked())
-            .putBoolean("obdEnabled",obd.isChecked()&&bluetooth())
+            .putString(ObdDevices.ADDRESS,obdAddress)
+            .putBoolean(ObdDevices.ENABLED,obd.isChecked()&&!obdAddress.isEmpty()&&ObdDevices.allowed(this))
             .putInt("mode","*".equals(choice)?Compatibility.FULL:Compatibility.AUTO)
             .putString("map","*".equals(choice)?"":choice).apply();
         finish();
@@ -220,14 +251,24 @@ public final class SetupActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b){
         super.onSaveInstanceState(b);
         b.putString("choice",choice);b.putBoolean("fuel",fuel.isChecked());b.putBoolean("obd",obd.isChecked());
+        b.putString(ObdDevices.ADDRESS,obdAddress);
+        b.putBoolean("pickingDevice",pickingDevice);
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
-        if(code==2&&!bluetooth())obd.setChecked(false);
+        if(code==ObdDevices.REQUEST && pickingDevice){
+            pickingDevice=false;
+            if(ObdDevices.allowed(this))chooseDevice();
+            else{
+                obd.setChecked(false);
+                ObdDevices.denied(this);
+            }
+        }
         refresh();
     }
     @Override protected void onResume(){super.onResume();refresh();}
     private void refresh(){
+        refreshDevice();
         location.setText(granted(Manifest.permission.ACCESS_FINE_LOCATION)?"精確定位已允許":"允許定位與跟車");
         boolean allowed=false;
         try{allowed=getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(this,Alerts.class));}

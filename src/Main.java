@@ -934,11 +934,7 @@ public class Main extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grant){
         super.onRequestPermissionsResult(code,permissions,grant);
         if(code==1) local.start();
-        if(code==2){
-            if(universal && (grant.length==0 || grant[0]!=PackageManager.PERMISSION_GRANTED))
-                prefs.edit().putBoolean("obdEnabled",false).apply();
-            vehicle.start();
-        }
+        if(code==ObdDevices.REQUEST)vehicle.permissionResult();
     }
     @Override protected void onStart(){
         super.onStart();

@@ -2,7 +2,6 @@ package tw.hrv.v9;
 
 import android.app.*;
 import android.content.*;
-import android.content.pm.PackageManager;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -10,7 +9,7 @@ import java.io.*;
 import java.util.*;
 import static tw.hrv.v9.ObdValues.UNKNOWN;
 import tw.hrv.v9.ObdValues.Motion;
-import static tw.hrv.v9.ObdLink.Reading.*;
+import static tw.hrv.v9.Elm327.Reading.*;
 
 final class VehiclePanel extends LinearLayout {
     private final Main app;
@@ -85,29 +84,63 @@ final class VehiclePanel extends LinearLayout {
         journey.setVisibility(fallback?VISIBLE:GONE);
         meter.set(water,soc,hv,state);
     }
-    private boolean enabled(){return app.prefs.getBoolean("obdEnabled",!app.universal);}
-    private boolean allowed(){
-        return Build.VERSION.SDK_INT<31 || app.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
-            ==PackageManager.PERMISSION_GRANTED;
+    private String address(){return app.prefs.getString(ObdDevices.ADDRESS,"");}
+    private boolean enabled(){
+        return app.prefs.getBoolean(ObdDevices.ENABLED,false) && !address().isEmpty();
     }
+
+    private void selectDevice(){
+        if(!ObdDevices.allowed(app)){
+            ObdDevices.request(app);
+            return;
+        }
+        ObdDevices.choose(app,address(),selected->{
+            reset();
+            app.prefs.edit().putString(ObdDevices.ADDRESS,selected)
+                .putBoolean(ObdDevices.ENABLED,!selected.isEmpty()).apply();
+            connect();
+        });
+    }
+
+    void permissionResult(){
+        if(ObdDevices.allowed(app))selectDevice();
+        else ObdDevices.denied(app);
+    }
+
+    private void setObdEnabled(boolean on){
+        if(on && (address().isEmpty() || !ObdDevices.allowed(app))){
+            selectDevice();
+            return;
+        }
+        reset();
+        app.prefs.edit().putBoolean(ObdDevices.ENABLED,on).apply();
+        connect();
+    }
+
     private void options(){
         boolean on=enabled();
-        new AlertDialog.Builder(app).setTitle("車輛資訊  ·  OBDII")
-                .setMessage("水溫  "+ObdValues.value(water)+" °C\n"+
-                        "大電池電量  "+HybridData.percent(soc)+"\n高壓電池  "+hv.voltage()+" V     "+hv.amps()+" A\n"+
-                        "電池端  "+hv.flow()+"   "+hv.power()+" kW\nOBD 插座  "+ObdValues.volts(supply)+" V\n\n"+state+
-                        "\n\n箭頭向左為充電，向右為放電。開啟 Torque 前請先暫停連線。")
-                .setPositiveButton(on?"暫停連線":"啟用連線",(d,i)->{
-                    app.prefs.edit().putBoolean("obdEnabled",!on).apply();
-                    reset();
-                    if(!on&&!allowed())app.requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT},2);
-                    else connect();
-                }).setNeutralButton(allowed()?"重新連線":"允許藍牙",(d,i)->{
-                    app.prefs.edit().putBoolean("obdEnabled",true).apply();
-                    reset();
-                    if(!allowed())app.requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT},2);
-                    else connect();
-                }).setNegativeButton("關閉",null).show();
+        String device=address();
+        AlertDialog.Builder dialog=new AlertDialog.Builder(app).setTitle("車輛資訊  ·  OBDII")
+            .setMessage("水溫  "+ObdValues.value(water)+" °C\n"+
+                    "大電池電量  "+HybridData.percent(soc)+"\n高壓電池  "+hv.voltage()+" V     "+hv.amps()+" A\n"+
+                    "電池端  "+hv.flow()+"   "+hv.power()+" kW\nOBD 插座  "+ObdValues.volts(supply)+" V\n\n"+state+
+                    "\n\n箭頭向左為充電，向右為放電。開啟 Torque 前請先暫停連線。")
+            .setNegativeButton("關閉",null);
+        if(device.isEmpty()){
+            dialog.setPositiveButton("選擇 OBD 裝置",(d,i)->selectDevice());
+        }else{
+            dialog.setPositiveButton(on?"暫停連線":"啟用連線",(d,i)->setObdEnabled(!on));
+            if(on)dialog.setNeutralButton("重新連線",(d,i)->setObdEnabled(true));
+            Button change=new Button(app);
+            change.setAllCaps(false);
+            change.setText("更換裝置  ·  "+ObdDevices.summary(app,device));
+            dialog.setView(change);
+            AlertDialog options=dialog.create();
+            change.setOnClickListener(v->{options.dismiss();selectDevice();});
+            options.show();
+            return;
+        }
+        dialog.show();
     }
     private void empty(String message){
         state=message;
@@ -142,23 +175,37 @@ final class VehiclePanel extends LinearLayout {
     private void connect(){
         app.ui.removeCallbacks(retry);
         if(!foreground || current!=null)return;
+        String target=address();
+        if(target.isEmpty()){
+            empty("尚未選擇 OBD 裝置");
+            // Earlier versions stored only the switch, never a unique device ID.
+            if(app.prefs.getBoolean(ObdDevices.ENABLED,false)){
+                app.prefs.edit().putBoolean(ObdDevices.ENABLED,false).apply();
+                app.toast("升級後請到 V9 設定選擇已配對的 OBD");
+            }
+            return;
+        }
         if(!enabled()){empty("OBD 已暫停");return;}
-        if(!allowed()){empty("點此允許藍牙");return;}
+        if(!ObdDevices.allowed(app)){empty("請重新選擇裝置並允許藍牙");return;}
         empty("OBD 連線中");
         ObdLink link=new ObdLink();
         current=link;
-        new Thread(()->sample(link),"V9-OBD").start();
+        new Thread(()->sample(link,target),"V9-OBD").start();
     }
-    private void sample(ObdLink link){
+    private void sample(ObdLink link,String target){
         String message="OBD 未連線";
         int missing=0;
-        try(ObdLink session=link){
-            session.open(app.getApplicationContext());
-            if(!session.read(DEVICE).toUpperCase(Locale.ROOT).contains("ELM327"))
-                throw new IOException("讀取器未就緒");
+        boolean retryable=true;
+        boolean initialized=false;
+        try(ObdLink connection=link){
+            Elm327 session=connection.open(app.getApplicationContext(),target);
+            app.ui.post(()->{if(current==link)state="OBD 初始化中";});
+            session.initialize();
+            initialized=true;
+            app.ui.post(()->{if(current==link)state="OBD 已連線，正在偵測車輛協定";});
             long slow=0,diagnostic=0;
             int c=UNKNOWN,level=UNKNOWN,mv=UNKNOWN;
-            while(!session.isClosed()){
+            while(!connection.isClosed()){
                 long now=SystemClock.elapsedRealtime();
                 if(now>=slow){
                     c=ObdValues.temperature(session.read(COOLANT));
@@ -184,13 +231,22 @@ final class VehiclePanel extends LinearLayout {
             }
         }catch(SecurityException denied){message="需要藍牙權限";}
         catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
-        catch(IOException | RuntimeException unavailable){message="OBD 未連線";}
+        catch(Elm327.Incompatible bad){
+            message=bad.getMessage();
+            retryable=false;
+        }
+        catch(IOException unavailable){
+            message=initialized?"OBD 連線中斷":"OBD 連線或初始化失敗";
+            if(unavailable instanceof ObdDevices.Unavailable)message=unavailable.getMessage();
+        }
+        catch(RuntimeException unavailable){message="OBD 未連線";}
+        boolean again=retryable;
         String reason=message;
         app.ui.post(()->{
             if(current!=link)return;
             current=null;
             empty(reason);
-            if(foreground && enabled())app.ui.postDelayed(retry,15000);
+            if(again && foreground && enabled())app.ui.postDelayed(retry,15000);
         });
     }
     void check(long now){
