@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="tw.hrv.v9.universal" android:versionCode="3" android:versionName="1.0.0-beta3">
+    package="tw.hrv.v9.universal" android:versionCode="4" android:versionName="1.0.0-beta4">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="33"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

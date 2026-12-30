@@ -40,7 +40,7 @@ public class Main extends Activity {
     FrameLayout map,rightPane;
     FollowMap follow;
     NavigationWindow navigator;
-    TextView navigationKey,reopen;
+    TextView reopen;
     LinearLayout dockBar,instruments,appDrawer;
     PopupWindow mapMenu;
     DestinationSearch search;
@@ -195,22 +195,23 @@ public class Main extends Activity {
         boolean empty=name==null;
         apps(empty?"新增捷徑":"更換捷徑 · "+name,p->{
             SharedPreferences.Editor edit=prefs.edit();
-            if(p==null)edit.remove(key);
+            if(p==null)edit.putString(key,"");
             else edit.putString(key,p);
             edit.apply();
             refresh.run();
-        },!empty);
+        },!empty,key.startsWith("slot"));
     }
     void apps(String heading,Pick pick) {
-        apps(heading,pick,false);
+        apps(heading,pick,false,false);
     }
-    void apps(String heading,Pick pick,boolean removable) {
+    void apps(String heading,Pick pick,boolean removable,boolean dockPicker) {
         closeDrawer();
         PackageManager pm=getPackageManager();
         List<ResolveInfo> items=pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER),0);
         items.sort(new ResolveInfo.DisplayNameComparator(pm));
         LinkedHashMap<String,String> packages=new LinkedHashMap<>();
+        if(dockPicker)packages.put(DockSlots.NAV,"切換導航");
         for(ResolveInfo r:items) {
             String id=r.activityInfo.packageName;
             if (!id.equals(getPackageName())) packages.put(id,r.loadLabel(pm).toString());
@@ -258,7 +259,7 @@ public class Main extends Activity {
                     item.setCompoundDrawablePadding(dp(6));
                 }
                 item.setText(packages.get(ids[i]));
-                setIcon(item,ids[i],42);
+                setIcon(item,DockSlots.NAV.equals(ids[i])?"":ids[i],42);
                 return item;
             }
         });
@@ -280,16 +281,17 @@ public class Main extends Activity {
         rule.setSize(dp(1),dp(1));
         row.setDividerDrawable(rule);
         row.setDividerPadding(dp(16));
-        for(int i=-1;i<defaults.length;i++){
-            boolean drawer=i<0;
-            String key="slot"+i;
-            String pkg=drawer?"":prefs.getString(key,defaults[i]);
-            boolean customSlot=universal && !drawer && C4.equals(defaults[i]);
-            boolean original=drawer || pkg.equals(defaults[i]);
-            boolean vacant=universal && !drawer && i<defaults.length-1 && (C4.equals(pkg) || !Universal.installed(this,pkg));
-            String name=drawer?"應用程式":vacant?"新增捷徑":original?names[i]:title(pkg);
+        for(int i=0;i<DockSlots.COUNT;i++){
+            boolean drawer=i==0;
+            boolean settings=universal && i==DockSlots.COUNT-1;
+            String key=DockSlots.key(i);
+            String fallback=universal?DockSlots.initial(i):DockSlots.vehicleDefault(i,defaults);
+            String pkg=drawer || settings?fallback:prefs.getString(key,fallback);
+            boolean navigation=DockSlots.NAV.equals(pkg);
+            boolean vacant=universal && DockSlots.editable(i) && !navigation && !Universal.installed(this,pkg);
+            String name=drawer?"應用程式":settings?"V9 設定":vacant?"新增捷徑":
+                    navigation?"導航 ▴":universal?title(pkg):pkg.equals(fallback)?names[DockSlots.legacyIndex(i)]:title(pkg);
             FrameLayout slot=new FrameLayout(this);
-            boolean settings=universal && !drawer && i==defaults.length-1 && original;
             slot.setOnClickListener(v->{
                 if(drawer){
                     if(appDrawer!=null)closeDrawer();
@@ -297,7 +299,8 @@ public class Main extends Activity {
                     return;
                 }
                 closeDrawer();
-                if(settings)setup();
+                if(navigation)selector(v);
+                else if(settings)setup();
                 else if(vacant)
                     editShortcut(key,null,()->dock(row));
                 else if(pkg.equals(C4))toast("C4 尚未連接，長按可指定 App");
@@ -306,7 +309,7 @@ public class Main extends Activity {
             slot.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x44ffffff),
                     null,box(Color.WHITE,20)));
             // Center the icon and caption together while keeping the full slot tappable.
-            TextView item=label(!vacant && MUSIC.equals(pkg) && original?"YT Music":name,compact?13:15,TEXT);
+            TextView item=label(MUSIC.equals(pkg)?"YT Music":name,compact?13:15,TEXT);
             if(universal && drawer)slot.setOnLongClickListener(v->{setup();return true;});
             item.setContentDescription(name);
             item.setPadding(dp(2),0,dp(2),0);
@@ -316,6 +319,10 @@ public class Main extends Activity {
                 icon=getDrawable(android.R.drawable.ic_input_add);
                 icon.setTint(MUTED);
                 icon.setBounds(0,0,dp(25),dp(25));
+            }else if(navigation){
+                setIcon(item,selected,compact?21:29);
+                icon=item.getCompoundDrawables()[1];
+                item.setContentDescription("切換導航，目前"+(selected.isEmpty()?"V9 桌面地圖":navName(selected)));
             }else if(drawer || C4.equals(pkg)){
                 icon=new DockIcon(this,drawer);
             }else{
@@ -333,36 +340,17 @@ public class Main extends Activity {
             slot.addView(item,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
             if(!drawer)slot.setOnLongClickListener(v->{
                 if(settings){launch("com.android.settings");return true;}
-                if(universal && customSlot)
+                if(universal)
                     editShortcut(key,vacant?null:name,()->dock(row));
-                else apps("更換捷徑 · "+name,p->{prefs.edit().putString(key,p).apply();dock(row);});
-                return true;
-            });
-            add(row,slot,1,3);
-            // The fixed selector is not a numbered slot. Keep all existing slot preferences.
-            if(!drawer && C4.equals(defaults[i])){
-                navigationKey=label("導航 ▴",compact?13:15,TEXT);
-                navigationKey.setCompoundDrawablePadding(dp(compact?3:6));
-                refreshNavigationKey();
-                FrameLayout shortcut=new FrameLayout(this);
-                shortcut.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x44ffffff),
-                        null,box(Color.WHITE,20)));
-                shortcut.addView(navigationKey,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
-                shortcut.setOnClickListener(this::selector);
-                shortcut.setOnLongClickListener(v->{
+                else if(navigation){
                     if(!AMAP.equals(selected))return false;
                     closeDrawer();
                     MapAssist.locate(this);
-                    return true;
-                });
-                add(row,shortcut,1,3);
-            }
+                }else apps("更換捷徑 · "+name,p->{prefs.edit().putString(key,p).apply();dock(row);});
+                return true;
+            });
+            add(row,slot,1,3);
         }
-    }
-    void refreshNavigationKey(){
-        setIcon(navigationKey,selected,compact?21:29);
-        navigationKey.setContentDescription("切換導航，目前"+(selected.isEmpty()?"V9 桌面地圖":navName(selected))+
-                (AMAP.equals(selected)?"，長按回到我的位置":""));
     }
     void history(){
         if(data==null) return;
@@ -610,7 +598,7 @@ public class Main extends Activity {
     void loadMap(){
         mapAction.setContentDescription("切換導航");
         boolean external=!selected.isEmpty();
-        refreshNavigationKey();
+        if(dockBar!=null)dock(dockBar);
         reopen.setVisibility(external?View.VISIBLE:View.GONE);
         if(external){
             follow.pauseMap();
@@ -783,7 +771,6 @@ public class Main extends Activity {
         compact=universal && getResources().getConfiguration().screenHeightDp<480;
         prefs=universal?Universal.prefs(this):getPreferences(0);
         if(universal){
-            names[5]="V9 設定";
             if(prefs.contains("tryingWindow"))Universal.useExternal(this);
         }
         if(prefs.contains("skyLabel") || prefs.contains("automaticWeather")){

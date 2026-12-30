@@ -2,7 +2,7 @@
 
 適用於 Android 10 以上、允許安裝 APK 的車機和手機。橫向桌面整合地圖、音樂控制、常用 App 捷徑和選用的 OBD 車況顯示。
 
-**[下載 V9 通用版 1.0.0 Beta 3（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta3.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+**[下載 V9 通用版 1.0.0 Beta 4（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta4.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
 
 ## 第一次試用
 
@@ -10,14 +10,16 @@
 2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
 3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
 
-套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 和 Beta 2 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 3 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
 
 ## 桌面捷徑
 
-車況面板下方有四個獨立方塊，底部原本的 C4 按鈕也能自訂。升級時會保留已指定的 C4 捷徑。
+底欄最左邊固定為「應用程式」，最右邊固定為「V9 設定」。中間六格都能自訂，車況面板下方另有四格捷徑。下方的 Beta 3 截圖供對照車況面板使用。
 
-- 點「＋ 新增捷徑」選擇已安裝的 App。設定後，點一下就能開啟。
-- 長按這五格中的任一捷徑，可選其他 App，或點「移除捷徑」讓該格恢復「＋」。小螢幕的四個方塊只顯示圖示。
+- 點「＋ 新增捷徑」選車機上已安裝的 App，設定後點一下即可開啟。
+- 長按捷徑可換 App，或選「移除捷徑」讓該格恢復「＋」。App 已解除安裝時也會顯示「＋」。
+- 「導航」預設在底欄左起第六格。長按可換成 App，想恢復時在任一底欄捷徑的選單點「切換導航」。
+- 直接更新會保留已指定的 App。小螢幕的車況面板下方四格只顯示圖示。
 
 ## 車況畫面
 
@@ -63,7 +65,7 @@ bash build.sh
 
 輸出為 `build/CarLauncher-debug.apk`。首次編譯會在本機產生測試簽章。請保留自己的金鑰供後續更新使用。自行簽署的版本與下載版簽章不同，無法直接覆蓋安裝。
 
-Beta 3 下載檔 SHA-256 為 `f015a732c9046d87b0f5c7cbdc2505a7de353e26abc22387faf5ed224b6b0345`。
+Beta 4 下載檔 SHA-256 為 `6852d1e125aee24f9859d50a3dab5a54d574c00e1841d267f19fd5f43330f3ab`。
 
 ## 授權
 
