@@ -191,7 +191,20 @@ public class Main extends Activity {
         appDrawer=null;
         instruments.setVisibility(View.VISIBLE);
     }
+    void editShortcut(String key,String name,Runnable refresh){
+        boolean empty=name==null;
+        apps(empty?"新增捷徑":"更換捷徑 · "+name,p->{
+            SharedPreferences.Editor edit=prefs.edit();
+            if(p==null)edit.remove(key);
+            else edit.putString(key,p);
+            edit.apply();
+            refresh.run();
+        },!empty);
+    }
     void apps(String heading,Pick pick) {
+        apps(heading,pick,false);
+    }
+    void apps(String heading,Pick pick,boolean removable) {
         closeDrawer();
         PackageManager pm=getPackageManager();
         List<ResolveInfo> items=pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
@@ -213,6 +226,13 @@ public class Main extends Activity {
         caption.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         caption.setPadding(dp(12),0,0,0);
         add(header,caption,1,0);
+        if(removable){
+            TextView remove=button("移除捷徑",15,()->{
+                closeDrawer();
+                pick.choose(null);
+            });
+            header.addView(remove,dp(90),dp(48));
+        }
         TextView close=button("關閉",17,this::closeDrawer);
         close.setTextColor(MINT);
         header.addView(close,dp(88),dp(48));
@@ -264,8 +284,9 @@ public class Main extends Activity {
             boolean drawer=i<0;
             String key="slot"+i;
             String pkg=drawer?"":prefs.getString(key,defaults[i]);
+            boolean customSlot=universal && !drawer && C4.equals(defaults[i]);
             boolean original=drawer || pkg.equals(defaults[i]);
-            boolean vacant=universal && !drawer && i<defaults.length-1 && !C4.equals(pkg) && !Universal.installed(this,pkg);
+            boolean vacant=universal && !drawer && i<defaults.length-1 && (C4.equals(pkg) || !Universal.installed(this,pkg));
             String name=drawer?"應用程式":vacant?"新增捷徑":original?names[i]:title(pkg);
             FrameLayout slot=new FrameLayout(this);
             boolean settings=universal && !drawer && i==defaults.length-1 && original;
@@ -278,7 +299,7 @@ public class Main extends Activity {
                 closeDrawer();
                 if(settings)setup();
                 else if(vacant)
-                    apps("新增捷徑",p->{prefs.edit().putString(key,p).apply();dock(row);});
+                    editShortcut(key,null,()->dock(row));
                 else if(pkg.equals(C4))toast("C4 尚未連接，長按可指定 App");
                 else launch(pkg);
             });
@@ -312,7 +333,9 @@ public class Main extends Activity {
             slot.addView(item,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER));
             if(!drawer)slot.setOnLongClickListener(v->{
                 if(settings){launch("com.android.settings");return true;}
-                apps("更換捷徑 · "+name,p->{prefs.edit().putString(key,p).apply();dock(row);});
+                if(universal && customSlot)
+                    editShortcut(key,vacant?null:name,()->dock(row));
+                else apps("更換捷徑 · "+name,p->{prefs.edit().putString(key,p).apply();dock(row);});
                 return true;
             });
             add(row,slot,1,3);
@@ -670,7 +693,43 @@ public class Main extends Activity {
         icon.setBounds(0,0,dp(size),dp(size));
         key.setCompoundDrawables(null,icon,null,null);
     }
+    LinearLayout tiles;
+    void refreshTiles(){
+        tiles.removeAllViews();
+        for(int i=0;i<4;i++){
+            String key="quickApp"+i;
+            String pkg=prefs.getString(key,"");
+            boolean empty=!Universal.installed(this,pkg);
+            String name=empty?null:title(pkg);
+            TextView tile=label(compact?"":empty?"新增捷徑":name,15,empty?MUTED:TEXT);
+            tile.setContentDescription(empty?"新增捷徑 "+(i+1):name);
+            tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x44ffffff),
+                    new Glass(this,compact?14:22,false),null));
+            if(empty){
+                Drawable plus=getDrawable(android.R.drawable.ic_input_add).mutate();
+                plus.setTint(MUTED);
+                plus.setBounds(0,0,dp(24),dp(24));
+                tile.setCompoundDrawables(null,plus,null,null);
+            }else setIcon(tile,pkg,compact?24:32);
+            tile.setCompoundDrawablePadding(dp(compact?0:6));
+            tile.setOnClickListener(v->{
+                if(empty)editShortcut(key,null,this::refreshTiles);
+                else launch(pkg);
+            });
+            tile.setOnLongClickListener(v->{
+                editShortcut(key,name,this::refreshTiles);
+                return true;
+            });
+            add(tiles,tile,1,0);
+            if(i<3)tiles.addView(new View(this),dp(compact?5:PANEL_GAP_DP),-1);
+        }
+    }
     View c4Panel(){
+        if(universal){
+            tiles=line(false);
+            refreshTiles();
+            return tiles;
+        }
         FrameLayout panel=new FrameLayout(this);
         panel.setBackground(new Glass(this,26,false));
         panel.setContentDescription("C4 駕駛畫面預留區，尚未連線");
@@ -776,6 +835,9 @@ public class Main extends Activity {
         super.onStart();
         if(universal){
             if(!prefs.getBoolean("ready",false)){setup();return;}
+            // A shortcut target may have been uninstalled while HOME was stopped.
+            refreshTiles();
+            dock(dockBar);
             String next=Universal.initialMap(this);
             if(!selected.equals(next)){
                 selected=next;
