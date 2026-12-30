@@ -1,18 +1,24 @@
 # CarLauncher 車機桌面｜V9 通用版 Beta 7
 
-**導航固定在底欄第二格。長按右側四格中的任一格，就能換成行車資訊或常用 App。** 適用於可安裝 APK 的 Android 10 以上車機與手機。
-
-**[下載 V9 通用版 1.0.0 Beta 7（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta7.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
-
-## Beta 7 更新了什麼？
+適用於可安裝 APK 的 Android 10 以上車機與手機。左側看地圖，右側顯示行車資訊和音樂控制。沒有 OBD 也能用 GPS 查看車速和本趟里程。
 
 ![Beta 7 午夜藍桌面，底欄依序為應用程式、導航、五格新增捷徑與 V9 設定](docs/V9-Beta7-midnight.png)
 
-**底欄中間五格留給你。** 第一次安裝時，每格都顯示「＋ 新增捷徑」。點一下就能從車機已安裝的 App 中挑選。
+*上圖使用午夜藍風格及示範資料。初次安裝預設為經典玻璃，底欄中間五格可自行加入 App。*
 
-*上圖採用「午夜藍」風格與全螢幕展示。車速、里程、天氣、行車資訊和音樂為示範資料。初次安裝預設「經典玻璃」，天氣與音樂同步需自行啟用。*
+## 下載與安裝
 
-### Beta 7 操作與 Honda HR-V 油電車況示範
+**[下載 V9 通用版 1.0.0 Beta 7（APK）](https://raw.githubusercontent.com/w59001109-arch/CarLauncher/main/downloads/V9-Universal-1.0.0-beta7.apk)** · [安裝與設定說明](universal/README.txt) · [回報問題](https://github.com/w59001109-arch/CarLauncher/issues)
+
+測試期間只提供最新 APK，穩定版發布後再開始保留歷史下載。
+
+1. 停妥車輛，下載 APK 後點開安裝。若用手機下載，可用 USB 隨身碟把 APK 複製到車機安裝。
+2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
+3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
+
+套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。已安裝本專案通用版的使用者可直接覆蓋更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
+
+## Beta 7 操作與 Honda HR-V 油電車況示範
 
 https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
@@ -28,9 +34,16 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 
 **00:47 看加速放電，00:50 看減速回充**。橘色箭頭向右表示放電，綠色箭頭向左表示充電。01:15 起展示六款桌面風格與調整效果。
 
-車機油耗需要相容的 FYT 車機與 Honda 解碼器。藍牙 OBD 可獨立使用，能否讀到水溫、電量和功率取決於車款與設備。只有插座電壓時，主面板仍使用 GPS，可在小工具選「電瓶電壓」查看。
+## 相容性與權限
 
-### 桌面操作速查
+- **車機油耗**　需要相容的 FYT 車機與 Honda 解碼器。確認支援後，在「V9 設定」開啟「HR-V 油耗與續航」。
+- **藍牙 OBD**　Beta 7 需先配對一台名稱為 `OBDII` 的 ELM327，再開啟「藍牙 OBDII」。水溫、電量與功率依車款而異，只有插座電壓時仍顯示 GPS 行程。
+- **導航**　內建地圖提供跟車及台灣地點搜尋，逐向導航由外部 App 處理。左側視窗需韌體與導航 App 支援。若不相容，可改用全螢幕。
+- **音樂與提醒**　音樂同步和神盾提醒需要通知存取權，這項權限也允許讀取其他通知，可略過。
+- **網路服務**　地圖圖磚來自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，搜尋文字會送往 [Photon](https://photon.komoot.io/)。使用外部導航時，所選 App 會收到目的地資訊。
+- **天氣**預設關閉。點天氣格並同意後，顯示天氣時會將經緯度四捨五入至小數一位，傳給 [Open-Meteo](https://open-meteo.com/) 查詢天氣和氣溫，約每 15 分鐘更新。長按天氣格可停用。資料採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。
+
+## 桌面操作速查
 
 | 想做什麼 | 在桌面上怎麼操作 |
 | --- | --- |
@@ -53,20 +66,12 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 - **時間、日期**使用裝置的系統時間。
 - **海拔、行車方向、行駛時間、平均速度**需要 GPS。行車方向依移動方向判斷，停車時可能顯示「等待行駛」。行駛時間和平均速度只計入移動時段。
 - **電瓶電壓、水溫**需要相容的 OBD 裝置。電壓取自 OBD 供電，沒有讀值時顯示「—」。
-- **天氣**預設關閉。點天氣格並同意後，顯示天氣時會將經緯度四捨五入至小數一位，傳給 [Open-Meteo](https://open-meteo.com/) 查詢天氣和氣溫，約每 15 分鐘更新。長按天氣格可停用。資料採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。
 - **App 捷徑**可選已安裝的 App。點一下開啟，長按可換回小工具。小螢幕只顯示 App 圖示。
 
 **舊版升級**會保留右側已設定的 App。原本占用底欄第二格的 App 會優先移到第六格，再找其他底欄或右側空格。若九格都滿了，仍可從「應用程式」開啟。
 
-## 第一次試用
-
-1. 停妥車輛，下載 APK 後點開安裝。若用手機下載，可用 USB 隨身碟把 APK 複製到車機安裝。
-2. 開啟「V9 通用版」，先試用內建地圖。需要跟車時再授予精確定位。
-3. 確認操作正常後，可從「V9 設定」選擇設為預設桌面。要還原時，在 Android 系統的預設應用程式中選回原桌面。
-
-套件名稱為 `tw.hrv.v9.universal`，可與 HR-V 專用版並存。Beta 1 至 Beta 6 使用者可直接更新。回報問題時請附車機型號、Android 版本、導航 App 和重現步驟，截圖請遮住住址與車牌。
-
-## 桌面風格
+<details>
+<summary>預覽六款桌面風格與調整方式</summary>
 
 開啟「V9 設定」→「桌面風格」，選擇風格後，拖曳「光澤強度」和「分隔線亮度」即可即時預覽。點「套用並返回」儲存，或點「取消」放棄變更。初次使用預設為經典玻璃，點「還原預設」再套用即可恢復。
 
@@ -78,53 +83,12 @@ https://github.com/user-attachments/assets/2b68528b-6769-404f-a2ab-0e885b227847
 | **琥珀棕** | **經典玻璃** | **純黑高對比** |
 | ![琥珀棕](docs/style-3.png) | ![經典玻璃](docs/style-4.png) | ![純黑高對比](docs/style-5.png) |
 
-## 車況畫面
-
-右上角會依收到的資料調整。點底部「V9 設定」或長按「應用程式」可開啟設定。油耗和 OBD 預設都關閉，兩者可各自啟用。
-
-實際顯示項目取決於車機和車款。以下各模式只影響右上方車況區，四格小工具可獨立設定。
-
-### 1. 油耗＋OBD｜左側看油耗，右側看水溫和大電池
-
-- **油耗與續航**　偵測到 FYT 服務後，才會提供「HR-V 油耗與續航」開關。請先確認 Honda 解碼器相容。收到有效資料後，桌面會顯示車機提供的瞬間油耗、本次平均、里程 A 平均和預估續航。
-- **水溫與大電池**　先配對名稱為 `OBDII` 的 ELM327 藍牙裝置，再開啟「藍牙 OBDII」。依車款支援程度，面板可顯示水溫、大電池電量及充放電功率。
-
-<details>
-<summary>查看 Beta 3 車況示意圖（舊版底欄與捷徑）</summary>
-
-![油耗與續航在右上方左側，水溫和大電池在右側，下方是四個捷徑](docs/V9-Beta3-vehicle.png)
-
 </details>
 
-### 2. 有油耗、沒接 OBD｜左側看油耗，右側看車速和里程
-
-只要車機有提供油耗資料，左側就會保留油耗與續航。沒接 OBD，或尚未收到水溫和電池資料時，右側會上下排列 **GPS 車速**和**本趟里程**。
+Beta 7 下載檔 SHA-256 為 `cec97d3c0ac74bf16f72dda9ce62f318f54359dfc6977503b20677c6dc4330fd`。
 
 <details>
-<summary>查看 Beta 3 車況示意圖（舊版底欄與捷徑）</summary>
-
-![左側保留油耗與續航，右側上方顯示 GPS 車速，下方顯示本趟里程](docs/V9-Beta3-fuel-gps.png)
-
-</details>
-
-### 3. 沒有油耗和 OBD 資料｜左側看車速，右側看里程
-
-兩項功能都關閉，或兩邊都還沒收到有效資料時，GPS 車速和本趟里程會並排顯示，使用整個車況區。
-
-<details>
-<summary>查看 Beta 3 車況示意圖（舊版底欄與捷徑）</summary>
-
-![預設畫面顯示 GPS 車速和本趟里程，下方保留四個捷徑](docs/V9-Beta3.png)
-
-</details>
-
-## 功能與相容性
-
-- **導航**　內建地圖提供跟車及台灣地點搜尋，逐向導航由外部 App 處理。左側視窗需韌體與導航 App 支援。若不相容，可改用全螢幕。
-- **音樂與提醒**　音樂同步和神盾提醒需要通知存取權，這項權限也允許讀取其他通知，可略過。
-- **網路服務**　地圖圖磚來自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，搜尋文字會送往 [Photon](https://photon.komoot.io/)。使用外部導航時，所選 App 會收到目的地資訊。
-
-## 自行編譯
+<summary>自行編譯與簽章</summary>
 
 在 macOS 或 Linux 準備 Bash、JDK 17、zip、Python 3、Android SDK Platform 34 與 Build Tools 34.0.0。將 ANDROID_HOME 指向 SDK 根目錄，確定 java 和 javac 可從命令列執行。在專案根目錄執行以下指令。
 
@@ -135,7 +99,7 @@ bash build.sh
 
 輸出為 `build/CarLauncher-debug.apk`。首次編譯會在本機產生測試簽章。請保留自己的金鑰供後續更新使用。自行簽署的版本與下載版簽章不同，無法直接覆蓋安裝。
 
-Beta 7 下載檔 SHA-256 為 `cec97d3c0ac74bf16f72dda9ce62f318f54359dfc6977503b20677c6dc4330fd`。
+</details>
 
 ## 授權
 
